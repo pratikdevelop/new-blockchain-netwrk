@@ -1,0 +1,82 @@
+2025-11-07 15:23:04,623 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.9:5000
+2025-11-07 15:23:04,624 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-07 15:23:06,611 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:23:06] "GET /chain HTTP/1.1" 200 -
+2025-11-07 15:23:08,676 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:23:08] "GET /peers HTTP/1.1" 200 -
+2025-11-07 15:23:53,622 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.1.9:5001
+2025-11-07 15:23:53,625 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-07 15:23:55,604 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:23:55] "GET /chain HTTP/1.1" 200 -
+2025-11-07 15:23:57,672 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:23:57] "GET /peers HTTP/1.1" 200 -
+2025-11-07 15:33:23,103 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:33:23] "GET /chain HTTP/1.1" 200 -
+2025-11-07 15:33:25,159 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:33:25] "GET /peers HTTP/1.1" 200 -
+2025-11-07 15:34:12,115 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:34:12] "GET /chain HTTP/1.1" 200 -
+2025-11-07 15:34:14,163 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:34:14] "GET /peers HTTP/1.1" 200 -
+2025-11-07 15:34:50,732 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.9:5000
+2025-11-07 15:34:50,733 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-07 15:34:52,719 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:34:52] "GET /chain HTTP/1.1" 200 -
+2025-11-07 15:34:54,786 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:34:54] "GET /peers HTTP/1.1" 200 -
+2025-11-07 15:35:33,201 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.9:5000
+2025-11-07 15:35:33,202 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-07 15:35:35,156 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:35:35] "GET /chain HTTP/1.1" 200 -
+2025-11-07 15:35:37,216 - werkzeug - INFO - 127.0.0.1 - - [07/Nov/2025 15:35:37] "GET /peers HTTP/1.1" 200 -
+2025-11-08 23:27:03,760 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.9:5000
+2025-11-08 23:27:03,761 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2025-11-08 23:27:04,248 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:04] "GET /socket.io/?EIO=4&transport=polling&t=PfadLKv HTTP/1.1" 200 -
+2025-11-08 23:27:04,512 - __main__ - INFO - Client connected
+2025-11-08 23:27:04,512 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:04] "POST /socket.io/?EIO=4&transport=polling&t=PfadLPz&sid=P4UddVGOXD6iG09XAAAA HTTP/1.1" 200 -
+2025-11-08 23:27:04,576 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:04] "GET /socket.io/?EIO=4&transport=polling&t=PfadLQ0&sid=P4UddVGOXD6iG09XAAAA HTTP/1.1" 200 -
+2025-11-08 23:27:04,593 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:04] "GET /socket.io/?EIO=4&transport=polling&t=PfadLVC&sid=P4UddVGOXD6iG09XAAAA HTTP/1.1" 200 -
+2025-11-08 23:27:04,905 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:04] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:05,275 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:05] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:05,742 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:05] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:05,868 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:05] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:06,213 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:06] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:07,830 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:07] "GET /peers HTTP/1.1" 200 -
+2025-11-08 23:27:13,683 - __main__ - INFO - Client disconnected
+2025-11-08 23:27:13,685 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:13] "GET /socket.io/?EIO=4&transport=websocket&sid=P4UddVGOXD6iG09XAAAA HTTP/1.1" 200 -
+2025-11-08 23:27:14,151 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:14] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:14,463 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:14] "GET /socket.io/?EIO=4&transport=polling&t=PfadNqb HTTP/1.1" 200 -
+2025-11-08 23:27:14,497 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:14] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:14,790 - __main__ - INFO - Client connected
+2025-11-08 23:27:14,794 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:14] "POST /socket.io/?EIO=4&transport=polling&t=PfadNvg&sid=XYe6_lqlX30hvz0TAAAC HTTP/1.1" 200 -
+2025-11-08 23:27:14,796 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:14] "GET /socket.io/?EIO=4&transport=polling&t=PfadNvi&sid=XYe6_lqlX30hvz0TAAAC HTTP/1.1" 200 -
+2025-11-08 23:27:15,115 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:15] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:15,379 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:15] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:24,164 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:24] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:24,506 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:24] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:34,468 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:34] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:34,722 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:34] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:44,930 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:44] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:45,290 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:45] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:27:54,935 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:54] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:27:55,280 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:27:55] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:28:04,926 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:04] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:28:05,377 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:05] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:28:14,951 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:14] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:28:15,361 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:15] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:28:24,945 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:24] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:28:25,287 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:25] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:28:36,279 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:36] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:28:37,734 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:28:37] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:29:36,931 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:29:36] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:29:37,303 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:29:37] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:29:58,566 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:29:58] "GET /stats HTTP/1.1" 200 -
+2025-11-08 23:30:01,131 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:30:01] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:30:03,070 - __main__ - INFO - Client disconnected
+2025-11-08 23:30:03,074 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:30:03] "GET /socket.io/?EIO=4&transport=websocket&sid=XYe6_lqlX30hvz0TAAAC HTTP/1.1" 200 -
+2025-11-08 23:32:05,723 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:32:05] "GET /chain HTTP/1.1" 200 -
+2025-11-08 23:32:07,796 - werkzeug - INFO - 127.0.0.1 - - [08/Nov/2025 23:32:07] "GET /peers HTTP/1.1" 200 -

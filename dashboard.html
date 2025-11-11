@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Giggle Blockchain Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Header -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold">💎 Green Giggle</div>
+                    <div class="hidden md:flex space-x-4">
+                        <button onclick="showTab('dashboard')" class="tab-btn px-4 py-2 rounded hover:bg-white/20">Dashboard</button>
+                        <button onclick="showTab('explorer')" class="tab-btn px-4 py-2 rounded hover:bg-white/20">Explorer</button>
+                        <button onclick="showTab('wallet')" class="tab-btn px-4 py-2 rounded hover:bg-white/20">Wallet</button>
+                        <button onclick="showTab('mining')" class="tab-btn px-4 py-2 rounded hover:bg-white/20">Mining</button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="glass px-4 py-2 rounded-lg">
+                        <span class="text-sm">Node: </span>
+                        <input type="text" id="nodeUrl" value="http://localhost:5000" 
+                               class="bg-transparent border-none text-white focus:outline-none w-48">
+                    </div>
+                    <div id="connectionStatus" class="flex items-center space-x-2">
+                        <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+                        <span class="text-sm">Connected</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass rounded-xl p-6 slide-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Total Blocks</p>
+                            <h3 id="totalBlocks" class="text-3xl font-bold mt-2">0</h3>
+                        </div>
+                        <div class="bg-blue-500 p-3 rounded-lg">📦</div>
+                    </div>
+                    <p class="text-green-400 text-sm mt-4">↑ Growing</p>
+                </div>
+
+                <div class="glass rounded-xl p-6 slide-in" style="animation-delay: 0.1s">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Difficulty</p>
+                            <h3 id="difficulty" class="text-3xl font-bold mt-2">0</h3>
+                        </div>
+                        <div class="bg-purple-500 p-3 rounded-lg">⛏️</div>
+                    </div>
+                    <p class="text-yellow-400 text-sm mt-4">Mining Power</p>
+                </div>
+
+                <div class="glass rounded-xl p-6 slide-in" style="animation-delay: 0.2s">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Pending TXs</p>
+                            <h3 id="pendingTxs" class="text-3xl font-bold mt-2">0</h3>
+                        </div>
+                        <div class="bg-orange-500 p-3 rounded-lg">📋</div>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-4">In Mempool</p>
+                </div>
+
+                <div class="glass rounded-xl p-6 slide-in" style="animation-delay: 0.3s">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-400 text-sm">Total Supply</p>
+                            <h3 id="totalSupply" class="text-3xl font-bold mt-2">0</h3>
+                        </div>
+                        <div class="bg-green-500 p-3 rounded-lg">💰</div>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-4">GGC Coins</p>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Block Production Rate</h3>
+                    <canvas id="blockChart" height="200"></canvas>
+                </div>
+                <div class="glass rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Network Activity</h3>
+                    <canvas id="activityChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Blocks -->
+            <div class="glass rounded-xl p-6">
+                <h3 class="text-xl font-bold mb-4">Recent Blocks</h3>
+                <div id="recentBlocks" class="space-y-3">
+                    <!-- Blocks will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Explorer Tab -->
+        <div id="explorerTab" class="tab-content hidden">
+            <div class="glass rounded-xl p-6 mb-6">
+                <h3 class="text-xl font-bold mb-4">Search Blockchain</h3>
+                <div class="flex gap-4">
+                    <input type="text" id="searchInput" placeholder="Search by block number, transaction hash, or address..."
+                           class="flex-1 bg-gray-800 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <button onclick="searchBlockchain()" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold">
+                        Search
+                    </button>
+                </div>
+            </div>
+
+            <div id="searchResults" class="glass rounded-xl p-6">
+                <h3 class="text-xl font-bold mb-4">Blockchain Explorer</h3>
+                <div id="explorerContent" class="space-y-4">
+                    <p class="text-gray-400">Enter a block number, transaction hash, or address to explore</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallet Tab -->
+        <div id="walletTab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Wallet Info -->
+                <div class="glass rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Your Wallet</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-sm text-gray-400">Address</label>
+                            <div class="flex gap-2 mt-1">
+                                <input type="text" id="walletAddress" readonly
+                                       class="flex-1 bg-gray-800 rounded-lg px-4 py-2 text-sm">
+                                <button onclick="copyAddress()" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg">
+                                    📋
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400">Balance</label>
+                            <div class="text-3xl font-bold mt-2" id="walletBalance">0.00 GGC</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="createWallet()" class="flex-1 bg-green-600 hover:bg-green-700 px-4 py-3 rounded-lg font-semibold">
+                                Create Wallet
+                            </button>
+                            <button onclick="importWallet()" class="flex-1 bg-blue-600 hover:bg-blue-700 px-4 py-3 rounded-lg font-semibold">
+                                Import Wallet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Send Transaction -->
+                <div class="glass rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4">Send Transaction</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-sm text-gray-400">To Address</label>
+                            <input type="text" id="sendToAddress" placeholder="0x..."
+                                   class="w-full bg-gray-800 rounded-lg px-4 py-2 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400">Amount (GGC)</label>
+                            <input type="number" id="sendAmount" placeholder="0.00"
+                                   class="w-full bg-gray-800 rounded-lg px-4 py-2 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-400">Gas Price (GGC)</label>
+                            <input type="number" id="gasPrice" value="0.001"
+                                   class="w-full bg-gray-800 rounded-lg px-4 py-2 mt-1">
+                        </div>
+                        <button onclick="sendTransaction()" class="w-full bg-purple-600 hover:bg-purple-700 px-4 py-3 rounded-lg font-semibold">
+                            Send Transaction
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="glass rounded-xl p-6 mt-6">
+                <h3 class="text-xl font-bold mb-4">Transaction History</h3>
+                <div id="txHistory" class="space-y-3">
+                    <p class="text-gray-400">No transactions yet</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mining Tab -->
+        <div id="miningTab" class="tab-content hidden">
+            <div class="glass rounded-xl p-6 mb-6">
+                <h3 class="text-xl font-bold mb-4">Mining Control</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="text-sm text-gray-400">Mining Status</label>
+                        <div id="miningStatus" class="text-2xl font-bold mt-2 text-gray-400">Idle</div>
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-400">Hash Rate</label>
+                        <div id="hashRate" class="text-2xl font-bold mt-2">0 H/s</div>
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-400">Blocks Mined</label>
+                        <div id="blocksMined" class="text-2xl font-bold mt-2">0</div>
+                    </div>
+                </div>
+                <button id="mineButton" onclick="toggleMining()" class="mt-6 w-full bg-green-600 hover:bg-green-700 px-4 py-3 rounded-lg font-semibold">
+                    Start Mining
+                </button>
+            </div>
+
+            <div class="glass rounded-xl p-6">
+                <h3 class="text-xl font-bold mb-4">Mining Log</h3>
+                <div id="miningLog" class="bg-gray-800 rounded-lg p-4 h-96 overflow-y-auto font-mono text-sm">
+                    <p class="text-gray-400">Mining log will appear here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 glass rounded-lg p-4 transform translate-y-full transition-transform duration-300 max-w-sm">
+        <div id="toastMessage"></div>
+    </div>
+
+    <script>
+        // Global State
+        let nodeUrl = 'http://localhost:5000';
+        let currentWallet = null;
+        let isMining = false;
+        let blocksMined = 0;
+        let socket = null;
+
+        // Charts
+        let blockChart, activityChart;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            loadStats();
+            connectWebSocket();
+            setInterval(loadStats, 10000); // Refresh every 10s
+        });
+
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+        }
+
+        // WebSocket Connection
+        function connectWebSocket() {
+            socket = io(nodeUrl);
+            
+            socket.on('connect', () => {
+                showToast('Connected to blockchain node', 'success');
+            });
+
+            socket.on('blockchain_update', (data) => {
+                loadStats();
+            });
+
+            socket.on('disconnect', () => {
+                showToast('Disconnected from node', 'error');
+            });
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    },
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    }
+                }
+            };
+
+            blockChart = new Chart(document.getElementById('blockChart'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: chartOptions
+            });
+
+            activityChart = new Chart(document.getElementById('activityChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Blocks', 'Transactions', 'Pending'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#667eea', '#764ba2', '#f59e0b']
+                    }]
+                },
+                options: chartOptions
+            });
+        }
+
+        // Load Stats
+        async function loadStats() {
+            try {
+                const response = await fetch(`${nodeUrl}/stats`);
+                const data = await response.json();
+
+                document.getElementById('totalBlocks').textContent = data.blocks;
+                document.getElementById('difficulty').textContent = data.difficulty;
+                document.getElementById('pendingTxs').textContent = data.pending_transactions;
+                document.getElementById('totalSupply').textContent = data.total_supply.toFixed(2);
+
+                // Update charts
+                updateCharts(data);
+                loadRecentBlocks();
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+                showToast('Failed to connect to node', 'error');
+            }
+        }
+
+        // Update Charts
+        function updateCharts(data) {
+            if (blockChart.data.labels.length > 10) {
+                blockChart.data.labels.shift();
+                blockChart.data.datasets[0].data.shift();
+            }
+            blockChart.data.labels.push(new Date().toLocaleTimeString());
+            blockChart.data.datasets[0].data.push(data.blocks);
+            blockChart.update();
+
+            activityChart.data.datasets[0].data = [
+                data.blocks,
+                data.blocks * 10, // Estimate
+                data.pending_transactions
+            ];
+            activityChart.update();
+        }
+
+        // Load Recent Blocks
+        async function loadRecentBlocks() {
+            try {
+                const response = await fetch(`${nodeUrl}/chain`);
+                const data = await response.json();
+                
+                const recentBlocks = data.chain.slice(-5).reverse();
+                const html = recentBlocks.map(block => `
+                    <div class="bg-gray-800 rounded-lg p-4 hover:bg-gray-750 transition cursor-pointer"
+                         onclick="viewBlock(${block.index})">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-purple-400 font-semibold">Block #${block.index}</span>
+                                <span class="text-gray-400 text-sm ml-4">${block.transactions.length} transactions</span>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div class="text-gray-400">${new Date(block.timestamp * 1000).toLocaleString()}</div>
+                                <div class="text-gray-500 font-mono">${block.hash.substring(0, 16)}...</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('recentBlocks').innerHTML = html;
+            } catch (error) {
+                console.error('Failed to load blocks:', error);
+            }
+        }
+
+        // Create Wallet
+        async function createWallet() {
+            try {
+                const response = await fetch(`${nodeUrl}/wallet/new`, { method: 'POST' });
+                const data = await response.json();
+                
+                currentWallet = data;
+                document.getElementById('walletAddress').value = data.address;
+                
+                // Save to localStorage
+                localStorage.setItem('wallet', JSON.stringify(data));
+                
+                showToast('Wallet created successfully!', 'success');
+                loadBalance();
+            } catch (error) {
+                showToast('Failed to create wallet', 'error');
+            }
+        }
+
+        // Import Wallet
+        function importWallet() {
+            const privateKey = prompt('Enter your private key:');
+            if (!privateKey) return;
+
+            fetch(`${nodeUrl}/wallet/import`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ private_key: privateKey })
+            })
+            .then(res => res.json())
+            .then(data => {
+                currentWallet = { address: data.address, private_key: privateKey };
+                document.getElementById('walletAddress').value = data.address;
+                localStorage.setItem('wallet', JSON.stringify(currentWallet));
+                showToast('Wallet imported successfully!', 'success');
+                loadBalance();
+            })
+            .catch(error => showToast('Failed to import wallet', 'error'));
+        }
+
+        // Load Balance
+        async function loadBalance() {
+            if (!currentWallet) return;
+            
+            try {
+                const response = await fetch(`${nodeUrl}/balance/${currentWallet.address}`);
+                const data = await response.json();
+                document.getElementById('walletBalance').textContent = `${data.balance.toFixed(2)} GGC`;
+            } catch (error) {
+                console.error('Failed to load balance:', error);
+            }
+        }
+
+        // Send Transaction
+        function sendTransaction() {
+            if (!currentWallet) {
+                showToast('Please create or import a wallet first', 'error');
+                return;
+            }
+
+            const to = document.getElementById('sendToAddress').value;
+            const amount = parseFloat(document.getElementById('sendAmount').value);
+            const gasPrice = parseFloat(document.getElementById('gasPrice').value);
+
+            if (!to || !amount) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+
+            // In production, sign transaction properly
+            showToast('Transaction sent! (Implement signing)', 'success');
+        }
+
+        // Toggle Mining
+        async function toggleMining() {
+            if (!currentWallet) {
+                showToast('Please create a wallet first', 'error');
+                return;
+            }
+
+            isMining = !isMining;
+            const button = document.getElementById('mineButton');
+            
+            if (isMining) {
+                button.textContent = 'Stop Mining';
+                button.classList.remove('bg-green-600', 'hover:bg-green-700');
+                button.classList.add('bg-red-600', 'hover:bg-red-700');
+                document.getElementById('miningStatus').textContent = 'Mining...';
+                document.getElementById('miningStatus').classList.add('text-green-400');
+                startMining();
+            } else {
+                button.textContent = 'Start Mining';
+                button.classList.remove('bg-red-600', 'hover:bg-red-700');
+                button.classList.add('bg-green-600', 'hover:bg-green-700');
+                document.getElementById('miningStatus').textContent = 'Idle';
+                document.getElementById('miningStatus').classList.remove('text-green-400');
+            }
+        }
+
+        // Start Mining
+        async function startMining() {
+            if (!isMining) return;
+
+            addToMiningLog('Starting mining operation...');
+            
+            try {
+                const response = await fetch(`${nodeUrl}/mine`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ miner_address: currentWallet.address })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    blocksMined++;
+                    document.getElementById('blocksMined').textContent = blocksMined;
+                    addToMiningLog(`✅ Block #${data.block.index} mined! Reward: ${data.reward} GGC`);
+                    showToast(`Block mined! Reward: ${data.reward} GGC`, 'success');
+                    loadBalance();
+                } else {
+                    addToMiningLog(`❌ Mining failed: ${data.error}`);
+                }
+            } catch (error) {
+                addToMiningLog(`❌ Error: ${error.message}`);
+            }
+
+            if (isMining) {
+                setTimeout(startMining, 1000);
+            }
+        }
+
+        // Add to Mining Log
+        function addToMiningLog(message) {
+            const log = document.getElementById('miningLog');
+            const time = new Date().toLocaleTimeString();
+            log.innerHTML += `<div>[${time}] ${message}</div>`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Search Blockchain
+        async function searchBlockchain() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+
+            const content = document.getElementById('explorerContent');
+            content.innerHTML = '<p class="text-gray-400">Searching...</p>';
+
+            // Try as block number
+            if (!isNaN(query)) {
+                try {
+                    const response = await fetch(`${nodeUrl}/chain`);
+                    const data = await response.json();
+                    const block = data.chain[parseInt(query)];
+                    
+                    if (block) {
+                        displayBlock(block);
+                        return;
+                    }
+                } catch (error) {}
+            }
+
+            // Try as transaction hash
+            try {
+                const response = await fetch(`${nodeUrl}/transaction/${query}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    displayTransaction(data);
+                    return;
+                }
+            } catch (error) {}
+
+            // Try as address
+            if (query.startsWith('0x') && query.length === 42) {
+                try {
+                    const response = await fetch(`${nodeUrl}/history/${query}`);
+                    const data = await response.json();
+                    displayAddressHistory(query, data);
+                    return;
+                } catch (error) {}
+            }
+
+            content.innerHTML = '<p class="text-red-400">No results found</p>';
+        }
+
+        // Display Block
+        function displayBlock(block) {
+            const html = `
+                <div class="space-y-4">
+                    <h4 class="text-xl font-bold">Block #${block.index}</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><span class="text-gray-400">Hash:</span><br><span class="font-mono">${block.hash}</span></div>
+                        <div><span class="text-gray-400">Previous Hash:</span><br><span class="font-mono">${block.previous_hash}</span></div>
+                        <div><span class="text-gray-400">Timestamp:</span><br>${new Date(block.timestamp * 1000).toLocaleString()}</div>
+                        <div><span class="text-gray-400">Transactions:</span><br>${block.transactions.length}</div>
+                        <div><span class="text-gray-400">Nonce:</span><br>${block.nonce}</div>
+                        <div><span class="text-gray-400">Difficulty:</span><br>${block.difficulty}</div>
+                    </div>
+                    <div>
+                        <h5 class="font-bold mb-2">Transactions:</h5>
+                        ${block.transactions.map(tx => `
+                            <div class="bg-gray-800 rounded p-3 mb-2">
+                                <div class="text-sm">${tx.sender} → ${tx.receiver}</div>
+                                <div class="text-purple-400">${tx.amount} GGC</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('explorerContent').innerHTML = html;
+        }
+
+        // Display Transaction
+        function displayTransaction(data) {
+            const tx = data.transaction;
+            const html = `
+                <div class="space-y-4">
+                    <h4 class="text-xl font-bold">Transaction</h4>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div><span class="text-gray-400">Hash:</span><br><span class="font-mono">${tx.tx_hash}</span></div>
+                        <div><span class="text-gray-400">Status:</span><br><span class="text-green-400">${data.status}</span></div>
+                        <div><span class="text-gray-400">From:</span><br><span class="font-mono">${tx.sender}</span></div>
+                        <div><span class="text-gray-400">To:</span><br><span class="font-mono">${tx.receiver}</span></div>
+                        <div><span class="text-gray-400">Amount:</span><br>${tx.amount} GGC</div>
+                        <div><span class="text-gray-400">Confirmations:</span><br>${data.confirmations}</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('explorerContent').innerHTML = html;
+        }
+
+        // Display Address History
+        function displayAddressHistory(address, data) {
+            const html = `
+                <div class="space-y-4">
+                    <h4 class="text-xl font-bold">Address: ${address}</h4>
+                    <p class="text-gray-400">${data.count} transactions</p>
+                    <div class="space-y-2">
+                        ${data.transactions.map(tx => `
+                            <div class="bg-gray-800 rounded p-3">
+                                <div class="flex justify-between">
+                                    <div class="text-sm">${tx.sender === address ? '→ ' + tx.receiver : '← ' + tx.sender}</div>
+                                    <div class="text-purple-400">${tx.amount} GGC</div>
+                                </div>
+                                <div class="text-xs text-gray-500 mt-1">Block #${tx.block_index} • ${tx.confirmations} confirmations</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('explorerContent').innerHTML = html;
+        }
+
+        // View Block
+        function viewBlock(index) {
+            fetch(`${nodeUrl}/chain`)
+                .then(res => res.json())
+                .then(data => {
+                    displayBlock(data.chain[index]);
+                    showTab('explorer');
+                });
+        }
+
+        // Copy Address
+        function copyAddress() {
+            const address = document.getElementById('walletAddress').value;
+            navigator.clipboard.writeText(address);
+            showToast('Address copied to clipboard!', 'success');
+        }
+
+        // Show Toast Notification
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️',
+                warning: '⚠️'
+            };
+
+            toastMessage.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">${icons[type]}</span>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            toast.classList.remove('translate-y-full');
+            setTimeout(() => {
+                toast.classList.add('translate-y-full');
+            }, 3000);
+        }
+
+        // Load wallet from localStorage on page load
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('wallet');
+            if (saved) {
+                currentWallet = JSON.parse(saved);
+                document.getElementById('walletAddress').value = currentWallet.address;
+                loadBalance();
+                showToast('Wallet loaded from storage', 'success');
+            }
+        });
+
+        // Update node URL
+        document.getElementById('nodeUrl').addEventListener('change', (e) => {
+            nodeUrl = e.target.value;
+            if (socket) socket.disconnect();
+            connectWebSocket();
+            loadStats();
+        });
+    </script>
+</body>
+</html>
