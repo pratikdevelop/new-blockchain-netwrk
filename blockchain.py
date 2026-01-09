@@ -3,6 +3,20 @@ Green Giggle Network - Production-Ready Blockchain
 Integrated with all features: Security, P2P, Database, Smart Contracts
 """
 
+# At the top of blockchain.py, add:
+try:
+    from network_deployment import (
+        PeerDiscovery, 
+        NetworkConfig, 
+        PublicNodeServer,
+        setup_public_node,
+        add_network_arguments
+    )
+    NETWORK_AVAILABLE = True
+except ImportError:
+    NETWORK_AVAILABLE = False
+    print("⚠️  Network deployment module not available")
+
 import argparse
 import json
 import hashlib
@@ -1122,6 +1136,9 @@ Examples:
     parser.add_argument('--no-db', action='store_true', help='Run without persistence')
     parser.add_argument('--production', action='store_true', help='Production mode (stricter limits)')
     
+    if NETWORK_AVAILABLE:
+        add_network_arguments(parser)
+    
     args = parser.parse_args()
 
     # Handle wallet creation
@@ -1171,6 +1188,9 @@ Examples:
     # Create Flask app
     app, socketio, limiter = create_app(blockchain)
 
+    if hasattr(args, 'public') and args.public and NETWORK_AVAILABLE:
+        server, monitor = setup_public_node(blockchain, args)
+    
     # Production settings
     if args.production:
         limiter.default_limits = ["100 per day", "20 per hour"]
