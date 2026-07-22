@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Blockchain data
+blockchain.db
+blockchain.log
+blockchain_server.log
+*.db
+*.log
+mychain.db
+
+# Wallets (IMPORTANT: Don't commit private keys!)
+wallet_*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage

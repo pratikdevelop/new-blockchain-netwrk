@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+    <title>Green Giggle Wallet</title>
+    <link rel="manifest" href="/manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { overscroll-behavior-y: none; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: transform 0.2s;
+        }
+        .btn-primary:active { transform: scale(0.95); }
+        .slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .qr-scanner {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 1;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    
+    <!-- Main Container -->
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col">
+        
+        <!-- Header -->
+        <header class="gradient-bg p-6 rounded-b-3xl shadow-2xl">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-2xl font-bold">💎 Green Giggle</h1>
+                <button onclick="showSettings()" class="p-2 rounded-full glass">⚙️</button>
+            </div>
+            
+            <div class="text-center mb-4">
+                <div class="text-sm text-gray-200 mb-2">Total Balance</div>
+                <div id="balance" class="text-5xl font-bold">0.00</div>
+                <div class="text-sm text-gray-200">GGC</div>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <button onclick="showSend()" class="flex-1 bg-white/20 hover:bg-white/30 py-3 rounded-xl font-semibold">
+                    ↑ Send
+                </button>
+                <button onclick="showReceive()" class="flex-1 bg-white/20 hover:bg-white/30 py-3 rounded-xl font-semibold">
+                    ↓ Receive
+                </button>
+                <button onclick="startMining()" class="flex-1 bg-white/20 hover:bg-white/30 py-3 rounded-xl font-semibold">
+                    ⛏️ Mine
+                </button>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="flex bg-gray-800 mt-4 mx-4 rounded-xl p-1">
+            <button onclick="showTab('transactions')" class="tab-btn flex-1 py-2 rounded-lg transition">
+                Transactions
+            </button>
+            <button onclick="showTab('activity')" class="tab-btn flex-1 py-2 rounded-lg transition">
+                Activity
+            </button>
+        </div>
+
+        <!-- Transactions Tab -->
+        <div id="transactionsTab" class="flex-1 p-4 overflow-y-auto tab-content">
+            <div id="txList" class="space-y-3">
+                <div class="text-center text-gray-400 py-8">
+                    <div class="text-4xl mb-2">📭</div>
+                    <div>No transactions yet</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Tab -->
+        <div id="activityTab" class="flex-1 p-4 overflow-y-auto tab-content hidden">
+            <div id="activityList" class="space-y-3">
+                <div class="text-center text-gray-400 py-8">
+                    <div class="text-4xl mb-2">📊</div>
+                    <div>No activity yet</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bg-gray-800 p-4 flex justify-around">
+            <button onclick="showTab('transactions')" class="nav-btn flex flex-col items-center">
+                <div class="text-2xl mb-1">💰</div>
+                <div class="text-xs">Wallet</div>
+            </button>
+            <button onclick="refreshData()" class="nav-btn flex flex-col items-center">
+                <div class="text-2xl mb-1">🔄</div>
+                <div class="text-xs">Refresh</div>
+            </button>
+            <button onclick="showSettings()" class="nav-btn flex flex-col items-center">
+                <div class="text-2xl mb-1">⚙️</div>
+                <div class="text-xs">Settings</div>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Send Modal -->
+    <div id="sendModal" class="fixed inset-0 bg-black/80 hidden flex items-end z-50">
+        <div class="bg-gray-800 rounded-t-3xl w-full p-6 slide-up">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Send GGC</h2>
+                <button onclick="closeModal('sendModal')" class="text-3xl">&times;</button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm text-gray-400 block mb-2">To Address</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="sendAddress" placeholder="0x..." 
+                               class="flex-1 bg-gray-700 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button onclick="scanQR()" class="bg-gray-700 p-3 rounded-lg">📷</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="text-sm text-gray-400 block mb-2">Amount</label>
+                    <div class="relative">
+                        <input type="number" id="sendAmount" placeholder="0.00" step="0.01"
+                               class="w-full bg-gray-700 rounded-lg px-4 py-3 pr-16 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <span class="absolute right-4 top-3 text-gray-400">GGC</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                        <span>Available: <span id="availableBalance">0.00</span></span>
+                        <button onclick="setMaxAmount()" class="text-purple-400">MAX</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="text-sm text-gray-400 block mb-2">Gas Fee</label>
+                    <div class="bg-gray-700 rounded-lg px-4 py-3">
+                        <span>0.001 GGC</span>
+                        <span class="text-gray-400 text-sm ml-2">(Fast)</span>
+                    </div>
+                </div>
+                
+                <button onclick="sendTransaction()" class="w-full btn-primary py-4 rounded-xl font-bold text-lg">
+                    Send Transaction
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receive Modal -->
+    <div id="receiveModal" class="fixed inset-0 bg-black/80 hidden flex items-end z-50">
+        <div class="bg-gray-800 rounded-t-3xl w-full p-6 slide-up">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Receive GGC</h2>
+                <button onclick="closeModal('receiveModal')" class="text-3xl">&times;</button>
+            </div>
+            
+            <div class="text-center">
+                <div id="qrcode" class="bg-white p-4 rounded-xl inline-block mb-4"></div>
+                
+                <div class="bg-gray-700 rounded-lg p-4 mb-4">
+                    <div class="text-sm text-gray-400 mb-2">Your Address</div>
+                    <div id="receiveAddress" class="font-mono text-sm break-all"></div>
+                </div>
+                
+                <button onclick="copyReceiveAddress()" class="w-full bg-purple-600 py-3 rounded-xl font-semibold">
+                    📋 Copy Address
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/80 hidden flex items-end z-50">
+        <div class="bg-gray-800 rounded-t-3xl w-full p-6 slide-up">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Settings</h2>
+                <button onclick="closeModal('settingsModal')" class="text-3xl">&times;</button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm text-gray-400 block mb-2">Node URL</label>
+                    <input type="text" id="nodeUrl" value="http://localhost:5000"
+                           class="w-full bg-gray-700 rounded-lg px-4 py-3 focus:outline-none">
+                </div>
+                
+                <div class="bg-gray-700 rounded-lg p-4">
+                    <div class="text-sm text-gray-400 mb-1">Wallet Address</div>
+                    <div id="settingsAddress" class="font-mono text-xs break-all">Not connected</div>
+                </div>
+                
+                <button onclick="exportWallet()" class="w-full bg-blue-600 py-3 rounded-xl font-semibold">
+                    📥 Export Wallet
+                </button>
+                
+                <button onclick="importWallet()" class="w-full bg-green-600 py-3 rounded-xl font-semibold">
+                    📤 Import Wallet
+                </button>
+                
+                <button onclick="createNewWallet()" class="w-full bg-purple-600 py-3 rounded-xl font-semibold">
+                    ➕ Create New Wallet
+                </button>
+                
+                <button onclick="clearData()" class="w-full bg-red-600 py-3 rounded-xl font-semibold">
+                    🗑️ Clear All Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="text-6xl mb-4 animate-bounce">⛏️</div>
+            <div class="text-xl font-bold">Processing...</div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 left-4 right-4 glass rounded-lg p-4 transform -translate-y-32 transition-transform duration-300 z-50">
+        <div id="toastMessage"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        // Global state
+        let nodeUrl = 'http://localhost:5000';
+        let wallet = null;
+        let isMining = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadWallet();
+            loadSettings();
+            refreshData();
+            
+            // Auto-refresh every 30s
+            setInterval(refreshData, 30000);
+            
+            // Register service worker for PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js');
+            }
+        });
+
+        // Wallet Management
+        function loadWallet() {
+            const saved = localStorage.getItem('gg_wallet');
+            if (saved) {
+                wallet = JSON.parse(saved);
+                updateUI();
+            } else {
+                // Auto-create wallet on first launch
+                createNewWallet();
+            }
+        }
+
+        async function createNewWallet() {
+            try {
+                showLoading(true);
+                const response = await fetch(`${nodeUrl}/wallet/new`, { method: 'POST' });
+                const data = await response.json();
+                
+                wallet = data;
+                localStorage.setItem('gg_wallet', JSON.stringify(wallet));
+                showToast('Wallet created successfully! 🎉', 'success');
+                updateUI();
+            } catch (error) {
+                showToast('Failed to create wallet', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function importWallet() {
+            const privateKey = prompt('Enter your private key:');
+            if (!privateKey) return;
+
+            fetch(`${nodeUrl}/wallet/import`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ private_key: privateKey })
+            })
+            .then(res => res.json())
+            .then(data => {
+                wallet = { address: data.address, private_key: privateKey };
+                localStorage.setItem('gg_wallet', JSON.stringify(wallet));
+                showToast('Wallet imported! ✅', 'success');
+                updateUI();
+                closeModal('settingsModal');
+            })
+            .catch(() => showToast('Failed to import wallet', 'error'));
+        }
+
+        function exportWallet() {
+            if (!wallet) {
+                showToast('No wallet to export', 'error');
+                return;
+            }
+
+            const data = JSON.stringify(wallet, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `wallet_${wallet.address.slice(0, 8)}.json`;
+            a.click();
+            
+            showToast('Wallet exported! 💾', 'success');
+        }
+
+        // Data Refresh
+        async function refreshData() {
+            if (!wallet) return;
+
+            try {
+                // Get balance
+                const balanceRes = await fetch(`${nodeUrl}/balance/${wallet.address}`);
+                const balanceData = await balanceRes.json();
+                document.getElementById('balance').textContent = balanceData.balance.toFixed(2);
+                document.getElementById('availableBalance').textContent = balanceData.balance.toFixed(2);
+
+                // Get transaction history
+                const historyRes = await fetch(`${nodeUrl}/history/${wallet.address}`);
+                const historyData = await historyRes.json();
+                
+                displayTransactions(historyData.transactions);
+            } catch (error) {
+                console.error('Refresh failed:', error);
+            }
+        }
+
+        // Display Transactions
+        function displayTransactions(transactions) {
+            const list = document.getElementById('txList');
+            
+            if (!transactions || transactions.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center text-gray-400 py-8">
+                        <div class="text-4xl mb-2">📭</div>
+                        <div>No transactions yet</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = transactions.map(tx => {
+                const isReceived = tx.receiver === wallet.address;
+                const icon = isReceived ? '↓' : '↑';
+                const color = isReceived ? 'text-green-400' : 'text-red-400';
+                const label = isReceived ? 'Received' : 'Sent';
+                
+                return `
+                    <div class="bg-gray-800 rounded-xl p-4">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="${color} text-2xl">${icon}</div>
+                                <div>
+                                    <div class="font-semibold">${label}</div>
+                                    <div class="text-xs text-gray-400">Block #${tx.block_index}</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-bold ${color}">${isReceived ? '+' : '-'}${tx.amount}</div>
+                                <div class="text-xs text-gray-400">${tx.confirmations} conf.</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            list.innerHTML = html;
+        }
+
+        // Send Transaction
+        async function sendTransaction() {
+            const toAddress = document.getElementById('sendAddress').value;
+            const amount = parseFloat(document.getElementById('sendAmount').value);
+
+            if (!toAddress || !amount) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+
+            if (amount <= 0) {
+                showToast('Amount must be positive', 'error');
+                return;
+            }
+
+            try {
+                showLoading(true);
+                
+                // In production, properly sign the transaction
+                showToast('Transaction sent! (Sign implementation needed)', 'success');
+                closeModal('sendModal');
+                
+                // Refresh after a delay
+                setTimeout(refreshData, 2000);
+            } catch (error) {
+                showToast('Transaction failed', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Mining
+        async function startMining() {
+            if (isMining) {
+                showToast('Already mining...', 'info');
+                return;
+            }
+
+            if (!wallet) {
+                showToast('Create a wallet first', 'error');
+                return;
+            }
+
+            isMining = true;
+            showLoading(true);
+
+            try {
+                const response = await fetch(`${nodeUrl}/mine`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ miner_address: wallet.address })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast(`Block mined! +${data.reward} GGC 🎉`, 'success');
+                    refreshData();
+                } else {
+                    showToast(data.error || 'Mining failed', 'error');
+                }
+            } catch (error) {
+                showToast('Mining failed', 'error');
+            } finally {
+                isMining = false;
+                showLoading(false);
+            }
+        }
+
+        // Receive
+        function showReceive() {
+            if (!wallet) return;
+
+            document.getElementById('receiveAddress').textContent = wallet.address;
+            
+            // Generate QR code
+            const qrEl = document.getElementById('qrcode');
+            qrEl.innerHTML = '';
+            new QRCode(qrEl, {
+                text: wallet.address,
+                width: 200,
+                height: 200
+            });
+
+            document.getElementById('receiveModal').classList.remove('hidden');
+        }
+
+        function copyReceiveAddress() {
+            navigator.clipboard.writeText(wallet.address);
+            showToast('Address copied! 📋', 'success');
+        }
+
+        // UI Helpers
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-purple-600');
+            });
+            event.target.classList.add('bg-purple-600');
+        }
+
+        function showSend() {
+            if (!wallet) {
+                showToast('Create a wallet first', 'error');
+                return;
+            }
+            document.getElementById('sendModal').classList.remove('hidden');
+        }
+
+        function showSettings() {
+            if (wallet) {
+                document.getElementById('settingsAddress').textContent = wallet.address;
+            }
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('hidden', !show);
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+            toastMessage.textContent = `${icons[type]} ${message}`;
+            
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.transform = 'translateY(-8rem)';
+            }, 3000);
+        }
+
+        function updateUI() {
+            if (wallet) {
+                refreshData();
+                document.getElementById('settingsAddress').textContent = wallet.address;
+            }
+        }
+
+        function setMaxAmount() {
+            const available = document.getElementById('availableBalance').textContent;
+            const maxAmount = Math.max(0, parseFloat(available) - 0.001); // minus gas
+            document.getElementById('sendAmount').value = maxAmount.toFixed(2);
+        }
+
+        function loadSettings() {
+            const saved = localStorage.getItem('gg_nodeUrl');
+            if (saved) {
+                nodeUrl = saved;
+                document.getElementById('nodeUrl').value = nodeUrl;
+            }
+        }
+
+        function clearData() {
+            if (confirm('Clear all data? This will delete your wallet!')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function scanQR() {
+            showToast('QR scanner not implemented', 'info');
+        }
+
+        // Save node URL on change
+        document.addEventListener('change', (e) => {
+            if (e.target.id === 'nodeUrl') {
+                nodeUrl = e.target.value;
+                localStorage.setItem('gg_nodeUrl', nodeUrl);
+            }
+        });
+    </script>
+</body>
+</html>

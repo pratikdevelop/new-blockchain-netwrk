@@ -1,0 +1,31 @@
+services:
+  # Main Blockchain Node
+  - type: web
+    name: green-giggle-blockchain
+    env: python
+    region: oregon
+    plan: starter
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python blockchain.py --port $PORT --host 0.0.0.0 --public --difficulty 3 --production
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: PORT
+        generateValue: true
+      - key: DIFFICULTY
+        value: 3
+      - key: MINING_REWARD
+        value: 50
+    healthCheckPath: /health
+    
+  # Dashboard (Static Site)
+  - type: web
+    name: green-giggle-dashboard
+    env: static
+    staticPublishPath: .
+    buildCommand: echo "No build needed"
+    routes:
+      - type: rewrite
+        source: /
+        destination: /dashboard.html
